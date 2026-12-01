@@ -73,3 +73,54 @@
   .stat strong{font-size:21px}
 }
 @media(prefers-reduced-motion:reduce){.sidebar{transition:none}}
+
+/* V4.2 visual polish + persistent dark theme */
+:root{color-scheme:light;--surface:#fff;--surface-soft:#fafbfd;--input-bg:#fff;--ink-soft:#526078;--shadow:0 8px 24px rgba(23,36,59,.06)}
+body{background:var(--bg);color:var(--ink);transition:background-color .2s ease,color .2s ease}
+.auth-card,.sidebar,.stat,.panel{background:var(--surface)}
+th{background:var(--surface-soft)}
+input,select,textarea{background:var(--input-bg);color:var(--ink)}
+.btn,.nav,.edit-btn,.mobile-menu-btn{transition:background-color .16s ease,border-color .16s ease,transform .16s ease,box-shadow .16s ease}
+.btn:hover,.edit-btn:hover{filter:brightness(.97);transform:translateY(-1px)}
+.nav:hover{background:var(--surface-soft);color:var(--blue)}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--blue) 45%,transparent);outline-offset:2px}
+.panel,.stat,.auth-card{box-shadow:var(--shadow)}
+.theme-toggle{white-space:nowrap;min-width:86px}
+.tracker-filters{align-items:end}
+.search-filter{min-width:min(260px,100%);flex:1}
+.search-filter input{min-height:38px}
+#trackerRows tr:hover td{background:color-mix(in srgb,var(--blue) 3%,transparent)}
+.status{white-space:nowrap}
+:root[data-theme="dark"]{color-scheme:dark;--ink:#e6edf7;--muted:#9aa9bd;--line:#29384c;--bg:#0b1220;--surface:#111c2d;--surface-soft:#172438;--input-bg:#0d1727;--ink-soft:#bdc9d8;--shadow:0 10px 28px rgba(0,0,0,.22)}
+:root[data-theme="dark"] body{background:var(--bg);color:var(--ink)}
+:root[data-theme="dark"] .auth-wrap{background:radial-gradient(circle at top left,#182b4a,#0b1220 62%)}
+:root[data-theme="dark"] .auth-card,:root[data-theme="dark"] .sidebar,:root[data-theme="dark"] .stat,:root[data-theme="dark"] .panel,:root[data-theme="dark"] .table-wrap tbody tr{background:var(--surface);border-color:var(--line)}
+:root[data-theme="dark"] .brand small,:root[data-theme="dark"] .muted,:root[data-theme="dark"] .tiny,:root[data-theme="dark"] .stat span,:root[data-theme="dark"] .stat small,:root[data-theme="dark"] td,:root[data-theme="dark"] label{color:var(--muted)}
+:root[data-theme="dark"] .side-bottom b,:root[data-theme="dark"] td b,:root[data-theme="dark"] .audit-basis b{color:var(--ink)}
+:root[data-theme="dark"] input,:root[data-theme="dark"] select,:root[data-theme="dark"] textarea{background:var(--input-bg);color:var(--ink);border-color:var(--line)}
+:root[data-theme="dark"] input::placeholder,:root[data-theme="dark"] textarea::placeholder{color:#718198}
+:root[data-theme="dark"] .nav{color:#a9b8cc}
+:root[data-theme="dark"] .nav.active{background:#1b3157;color:#8eabff}
+:root[data-theme="dark"] .nav:hover{background:#1a2a40;color:#dce7f7}
+:root[data-theme="dark"] .btn.secondary{background:#1b2d4c;color:#b9cbff}
+:root[data-theme="dark"] th{background:#172438;color:#a7b6ca}
+:root[data-theme="dark"] td,:root[data-theme="dark"] th{border-bottom-color:var(--line)}
+:root[data-theme="dark"] .audit-basis,:root[data-theme="dark"] .audit-basis span{color:#a9b8cc}
+:root[data-theme="dark"] .audit-basis b{color:#e6edf7}
+:root[data-theme="dark"] .edit-btn{background:#14243b;border-color:#344966;color:#a9bdff}
+:root[data-theme="dark"] .progress{background:#26364b}
+:root[data-theme="dark"] .mobile-menu-btn{background:var(--surface);border-color:var(--line);color:var(--ink)}
+:root[data-theme="dark"] dialog{background:var(--surface);color:var(--ink)}
+:root[data-theme="dark"] .x{background:#24344b;color:var(--ink)}
+:root[data-theme="dark"] #trackerRows td:nth-child(5){background:#172438}
+:root[data-theme="dark"] .table-wrap tbody tr{box-shadow:0 2px 10px rgba(0,0,0,.15)}
+:root[data-theme="dark"] .table-wrap tbody td{border-bottom-color:#26364b}
+:root[data-theme="dark"] .status.Completed{background:#123c32;color:#72d6b1}
+:root[data-theme="dark"] .status.In\.Progress{background:#1b3157;color:#a9bdff}
+:root[data-theme="dark"] .status{background:#49391d;color:#f3c978}
+:root[data-theme="dark"] .status.Not\.Applicable{background:#293548;color:#c0cad8}
+:root[data-theme="dark"] .toast{background:#e5edf8;color:#101a2b}
+:root[data-theme="dark"] footer{color:#718198}
+@media(max-width:760px){.search-filter{min-width:0}.tracker-filters{grid-template-columns:1fr}.theme-toggle{min-width:0}}
+@media(hover:none){.btn:hover,.edit-btn:hover{transform:none}}
+.empty-state{text-align:center!important;padding:28px!important;color:var(--muted)!important;font-size:13px}
