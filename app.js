@@ -3,9 +3,56 @@ const $=id=>document.getElementById(id);
 const SUPABASE_URL='https://qkudnxtmpvonjqcbibgd.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_gF76ZQqBXsyj2FtSeHXeoA_F7Lm30wA';
 let sb,currentUser,records=[],samples=[],followups=[],charts={};
-const UNITS=['Unit 1','Unit 2','Unit 3','Unit 4','Unit 5','Unit 6','Unit 7','IRU'];
-// Starter checklist placeholders. Replace/expand checkpoint names with your approved branch audit programme.
-const CHECKPOINTS=[...Array.from({length:27},(_,i)=>({code:`D${i+1}`,process:'Disbursement',name:`Disbursement checkpoint ${i+1}`})),...Array.from({length:19},(_,i)=>({code:`C${i+1}`,process:'Collection',name:`Collection checkpoint ${i+1}`}))];
+const UNITS=['Agri','BR','CAD','CC','FI','GC','RA','IRU'];
+// Checklist descriptions transcribed from the user's RBI Bank Limited Concurrent Audit Scope and Checklist.
+const CHECKPOINTS=[
+{code:'D1',process:'Disbursement',name:'Check if Disbursement GLs are zeroized at the end of the day. In case there is any balance lying in the GLs, clarification is required.'},
+{code:'D2',process:'Disbursement',name:'Verify that all originating debits are zeroized on the same day.'},
+{code:'D3',process:'Disbursement',name:"Check for entries pertaining to debit to disbursement account and credit to collection GLs."},
+{code:'D4',process:'Disbursement',name:'Check the entries pertaining to debit to disbursement account and credit to individual loan account.'},
+{code:'D5',process:'Disbursement',name:'Verify that disbursement GLs are not used for repayment of borrowers’ existing loan account, i.e. verify the evergreen entries from this account.'},
+{code:'D6',process:'Disbursement',name:'Check that debits in disbursement GL are in line with the approved Disbursement Request Form (DRF).'},
+{code:'D7',process:'Disbursement',name:'Check that funds received in this GL are not credited to any staff account, except for loans taken by staff.'},
+{code:'D8',process:'Disbursement',name:'Check that funds received in disbursement GL are not applied to any of the individual’s savings/current/CC account, except the accounts held in the name of the borrower.'},
+{code:'D9',process:'Disbursement',name:'Check that funds received in disbursement GL are not used for servicing interest of any existing loans.'},
+{code:'D10',process:'Disbursement',name:'Check that funds in disbursement GL are not used for closure of any existing loan with the bank, not of the borrower.'},
+{code:'D11',process:'Disbursement',name:'Check that funds received in disbursement GL are not used to close any existing NPA account of the bank.'},
+{code:'D12',process:'Disbursement',name:'Check the reversal of entries in the disbursement GL, with proper reasoning and approvals, i.e. debit to this GL and credit to NPA loan and then reversed subsequently.'},
+{code:'D13',process:'Disbursement',name:'Check whether the entries have proper reasoning and approvals for loans disbursed and cancelled subsequently.'},
+{code:'D14',process:'Disbursement',name:'Check that disbursements are not used to inflate CASA balances, particularly on month ends.'},
+{code:'D15',process:'Disbursement',name:'Check whether the entries are reversed as on month end.'},
+{code:'D16',process:'Disbursement',name:'Verify the sources of credit in disbursement GLs.'},
+{code:'D17',process:'Disbursement',name:'Check that disbursement accounts are not used for recovery of commission/charges/expenses/processing fees etc.'},
+{code:'D18',process:'Disbursement',name:'Review of SOP.'},
+{code:'D19',process:'Disbursement',name:'Check the reconciliation frequency of the GLs.'},
+{code:'D20',process:'Disbursement',name:'Verify that no other official other than the authorized maker-checker for these GLs have access to pass entries in these GLs.'},
+{code:'D21',process:'Disbursement',name:'Check that there are no credits other than loan disbursement credits in the GLs.'},
+{code:'D22',process:'Disbursement',name:'Check the purpose of GL accounts and no misuse of GL accounts in passing entries, e.g. disbursement GLs are not used for routing of any CASA-related entries.'},
+{code:'D23',process:'Disbursement',name:'In case disbursement GL is not zeroized during EOD, verify whether the same has been updated to the competent authority along with proper reasoning as per approved SOP and the control suggested by such competent authority has been adhered to.'},
+{code:'D24',process:'Disbursement',name:'Check that cash transactions are not permitted in these GLs.'},
+{code:'D25',process:'Disbursement',name:'Check for the end-of-month reconciliation of the disbursement GLs.'},
+{code:'D26',process:'Disbursement',name:"Check the controls around opening of new GLs/closing of GLs."},
+{code:'D27',process:'Disbursement',name:'Check for backdated disbursement.'},
+{code:'C1',process:'Collection',name:'Verify if there are no debits originated in these GLs.'},
+{code:'C2',process:'Collection',name:'Verify whether the collection GL is not used for evergreening of advances, e.g. funds received from A applied to B.'},
+{code:'C3',process:'Collection',name:'Check for delays in application of fund to respective loan accounts, reasons, and approvals.'},
+{code:'C4',process:'Collection',name:'Check for instances of non-application of funds.'},
+{code:'C5',process:'Collection',name:'Check for reversal in collection GLs, with reasoning and approvals in place.'},
+{code:'C6',process:'Collection',name:'Check that collection GLs are not misused except for collection purpose.'},
+{code:'C7',process:'Collection',name:'Check that no CASA entries are passed to collection GLs, i.e. from Collection GL to CASA.'},
+{code:'C8',process:'Collection',name:'Check that funds are not applied in the NPA account, without the actual credit in collection GLs.'},
+{code:'C9',process:'Collection',name:'Monitoring of cash transactions in GL accounts.'},
+{code:'C10',process:'Collection',name:'Review of SOP.'},
+{code:'C11',process:'Collection',name:'Check the reconciliation frequency of the GLs.'},
+{code:'C12',process:'Collection',name:'Check the purpose of GL accounts and no misuse of GL accounts in passing entries, e.g. Collection GLs are not used for routing of any CASA-related entries.'},
+{code:'C13',process:'Collection',name:"Verify that no disbursement entry is credited to Collection GLs."},
+{code:'C14',process:'Collection',name:'Check for the end-of-month reconciliation of the Collection GLs.'},
+{code:'C15',process:'Collection',name:"Check the controls around opening of new GLs/closing of GLs."},
+{code:'C16',process:'Collection',name:'Verify that collection GL accounts are not used for recovery of any commission/charges/expenses/processing fees etc.'},
+{code:'C17',process:'Collection',name:'Check that there is no credit in any of the bank’s PnL account to Collection GLs.'},
+{code:'C18',process:'Collection',name:'Check that funds are not applied in the loan account, without the actual credit in collection GLs.'},
+{code:'C19',process:'Collection',name:'Check the correct application of funds to respective accounts from whose behalf funds are received.'}
+];
 const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600)};const msg=m=>$('authMsg').textContent=m;
 function config(){return{url:localStorage.getItem('audit_v4_url')||SUPABASE_URL,key:localStorage.getItem('audit_v4_key')||SUPABASE_PUBLISHABLE_KEY}}function init(){let c=config();if(!c.url||!c.key)return false;sb=window.supabase.createClient(c.url,c.key);return true}
 $('connectBtn').onclick=()=>{let url=$('projectUrl').value.trim(),key=$('anonKey').value.trim();if(!url||!key)return msg('Enter your new V4 Supabase URL and publishable/anon key.');localStorage.setItem('audit_v4_url',url);localStorage.setItem('audit_v4_key',key);init();msg('Connected. Create your account or sign in.');toast('V4 database connected')};
@@ -14,8 +61,8 @@ $('loginBtn').onclick=async()=>{if(!sb&&!init())return msg('Connect the new V4 S
 async function boot(){let c=config();if(c.url)$('projectUrl').value=c.url;if(c.key)$('anonKey').value=c.key;if(!init())return;$('authView').classList.remove('hidden');let{data:{session}}=await sb.auth.getSession();if(session){currentUser=session.user;await showApp()}sb.auth.onAuthStateChange((_e,s)=>{if(s){currentUser=s.user;showApp()}else{$('appView').classList.add('hidden');$('authView').classList.remove('hidden')}})}
 async function showApp(){$('authView').classList.add('hidden');$('appView').classList.remove('hidden');$('userEmail').textContent=currentUser.email;await loadAll()}
 $('logoutBtn').onclick=()=>sb.auth.signOut();$('refreshBtn').onclick=loadAll;
-async function loadAll(){try{let qs=await Promise.all([sb.from('audit_v4_checkpoints').select('*').order('process').order('checkpoint_code'),sb.from('audit_v4_samples').select('*').order('created_at',{ascending:false}),sb.from('audit_v4_followups').select('*').order('due_date')]);for(let q of qs)if(q.error)throw q.error;records=qs[0].data||[];samples=qs[1].data||[];followups=qs[2].data||[];if(!records.length){await seed();let q=await sb.from('audit_v4_checkpoints').select('*').order('process').order('checkpoint_code');if(q.error)throw q.error;records=q.data||[]}renderAll()}catch(e){console.error(e);toast(e.message)}}
-async function seed(){let rows=UNITS.flatMap(unit=>CHECKPOINTS.map(c=>({unit_name:unit,process:c.process,checkpoint_code:c.code,checkpoint_name:c.name})));let{error}=await sb.from('audit_v4_checkpoints').upsert(rows,{onConflict:'user_id,unit_name,checkpoint_code'});if(error)throw error}
+async function loadAll(){try{await seed();let qs=await Promise.all([sb.from('audit_v4_checkpoints').select('*').order('process').order('checkpoint_code'),sb.from('audit_v4_samples').select('*').order('created_at',{ascending:false}),sb.from('audit_v4_followups').select('*').order('due_date')]);for(let q of qs)if(q.error)throw q.error;records=qs[0].data||[];samples=qs[1].data||[];followups=qs[2].data||[];renderAll()}catch(e){console.error(e);toast(e.message)}}
+async function seed(){let rows=UNITS.flatMap(unit=>CHECKPOINTS.map(c=>({user_id:currentUser.id,unit_name:unit,process:c.process,checkpoint_code:c.code,checkpoint_name:c.name})));let{error}=await sb.from('audit_v4_checkpoints').upsert(rows,{onConflict:'user_id,unit_name,checkpoint_code'});if(error)throw error}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function fillUnits(){['overviewUnit','filterUnit'].forEach(id=>{let el=$(id),v=el.value;el.innerHTML='<option value="">All units</option>'+UNITS.map(u=>`<option>${u}</option>`).join('');el.value=v})}
 function renderAll(){fillUnits();renderDashboard();renderTracker();renderSamples();renderFollowups()}function filtered(){return records.filter(r=>(!$('overviewUnit').value||r.unit_name===$('overviewUnit').value)&&(!$('overviewProcess').value||r.process===$('overviewProcess').value))}
 function renderDashboard(){let a=filtered(),done=a.filter(x=>x.status==='Completed').length,open=a.filter(x=>['Pending','In Progress'].includes(x.status)).length;$('totalStat').textContent=a.length;$('doneStat').textContent=done;$('pendingStat').textContent=open;$('rateStat').textContent=(a.length?Math.round(done/a.length*100):0)+'%';let ps=['Disbursement','Collection'];if(charts.process)charts.process.destroy();charts.process=new Chart($('processChart'),{type:'bar',data:{labels:ps,datasets:[{label:'Completed',data:ps.map(p=>a.filter(x=>x.process===p&&x.status==='Completed').length),backgroundColor:'#315efb',borderRadius:6},{label:'Total',data:ps.map(p=>a.filter(x=>x.process===p).length),backgroundColor:'#e7ecf5',borderRadius:6}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom'}},scales:{y:{beginAtZero:true,ticks:{precision:0}}}}});let sts=['Completed','In Progress','Pending','Not Applicable'];if(charts.status)charts.status.destroy();charts.status=new Chart($('statusChart'),{type:'doughnut',data:{labels:sts,datasets:[{data:sts.map(s=>a.filter(x=>x.status===s).length),backgroundColor:['#15966a','#315efb','#e5a43a','#b7c0cf'],borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,cutout:'68%',plugins:{legend:{position:'bottom'}}}});$('unitSummary').innerHTML=UNITS.map(u=>{let x=a.filter(r=>r.unit_name===u),d=x.filter(r=>r.status==='Completed').length,rate=x.length?Math.round(d/x.length*100):0;return `<tr><td><b>${u}</b></td><td>${x.length}</td><td>${d}</td><td>${x.length-d}</td><td><div style="display:flex;gap:8px;align-items:center"><div class="progress"><i style="width:${rate}%"></i></div>${rate}%</div></td></tr>`}).join('')}
