@@ -32,3 +32,10 @@ Create a new GitHub repository (e.g. `bank-concurrent-audit-v4`), upload the fiv
 
 ## Security
 Only use the Supabase publishable/anon key in the browser. Never paste a service-role key into the app or commit it to GitHub. Use a strong password. This starter stores the project URL/key in the browser's local storage.
+
+
+## Checklist master data (RBL Bank Limited PDF)
+The app now loads 49 formal checkpoints (D1–D27, C1–C19 and O21–O23) Disbursement and Collection checkpoints are loaded for the seven units named in the source plus IRU: Retail, CAD, Gift City, Branch Ops, Agri, CC Ops, FI Ops and IRU. The three “Other points” are loaded for the seven operational units only (IRU is not listed as a unit in that section). This produces 389 user checkpoint rows. Each checkpoint carries the checklist wording, remarks, sample size and frequency. The source's handwritten annotations are not merged into formal checklist fields.
+
+### Existing Supabase V4 project
+Before deploying this update, run `supabase_v4_checklist_migration.sql` once in the V4 Supabase SQL Editor. Then upload the updated project files to the existing V4 GitHub repository. On sign-in/refresh, the app upserts the checklist master for the signed-in user. Status, due date and working remarks are not included in the upsert payload and are therefore preserved for matching checkpoint codes.

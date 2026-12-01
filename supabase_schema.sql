@@ -3,8 +3,9 @@
 create extension if not exists pgcrypto;
 create table if not exists public.audit_v4_checkpoints (
  id uuid primary key default gen_random_uuid(), user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
- unit_name text not null, process text not null check(process in ('Disbursement','Collection')),
+ unit_name text not null, process text not null check(process in ('Disbursement','Collection','Other Checks')),
  checkpoint_code text not null, checkpoint_name text not null,
+ audit_remarks text not null default '', sample_size text not null default 'Not specified in source', frequency text not null default 'Not specified in source',
  status text not null default 'Pending' check(status in ('Pending','In Progress','Completed','Not Applicable')),
  due_date date, remarks text default '', created_at timestamptz not null default now(), updated_at timestamptz not null default now(),
  unique(user_id,unit_name,checkpoint_code));
