@@ -21,3 +21,5 @@
 .secure-note b{font-size:11px;color:var(--text)}
 .secure-icon{width:28px;height:28px;flex:0 0 28px;display:grid;place-items:center;border-radius:50%;background:color-mix(in srgb,var(--green) 13%,var(--surface));color:var(--green);font-weight:900;font-size:14px}
 @media(max-width:520px){.auth-shell{padding:18px}.auth-card{padding:32px 25px}.auth-card h1{font-size:25px}}
+/* Sampling workflow: visually distinguish system-calculated fields */
+.form-grid input[readonly]{background:var(--surface2);border-style:dashed;color:var(--muted);font-weight:700;cursor:not-allowed}
